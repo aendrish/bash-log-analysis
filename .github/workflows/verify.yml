@@ -1,0 +1,25 @@
+name: Verify Bash log analysis
+on:
+  push:
+    paths:
+      - '.github/workflows/verify.yml'
+      - 'analyze_logs.sh'
+      - 'access.log'
+      - 'report.txt'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run script and verify report
+        shell: bash
+        run: |
+          set -x
+          chmod +x analyze_logs.sh
+          ./analyze_logs.sh
+          cat report.txt
+          git diff --exit-code -- report.txt
